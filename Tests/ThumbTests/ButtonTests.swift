@@ -1,0 +1,171 @@
+import XCTest
+@testable import Thumb
+
+final class ButtonTests: StoreTestCase {
+    private let copyPaste = Preset.all[0], browse = Preset.all[2]
+
+    // MARK: Mice
+
+    func testFollowsConnectedMice() {
+        XCTAssertEqual(store.selectedID, "a", "picks the first mouse")
+        let d = Mouse(id: "d", name: "D", buttons: 5)
+        store.update(mice: [a, b, c, d])
+        XCTAssertEqual(store.selectedID, "d", "switches to a mouse that was just connected")
+        store.update(mice: [a, b, c])
+        XCTAssertEqual(store.selectedID, "a", "falls back when that mouse is unplugged")
+    }
+
+    func testRenaming() {
+        store.rename(a, to: " Desk mouse ")
+        XCTAssertEqual(store.name(a), "Desk mouse")
+        store.rename(a, to: "")
+        XCTAssertEqual(store.name(a), "A", "an empty name restores the original")
+    }
+
+    func testShowsOnlyPlausibleButtons() {
+        XCTAssertEqual(store.visibleButtons(a), [wheel, back, front])
+        XCTAssertEqual(store.visibleButtons(b), [wheel])
+        XCTAssertEqual(store.visibleButtons(c), [wheel, back, front], "16 announced buttons are rarely real")
+        XCTAssertEqual(click(back, on: "b"), [])
+        XCTAssertEqual(store.visibleButtons(b), [wheel, back], "adds an unannounced button once pressed")
+        XCTAssertEqual(store.selectedID, "b", "a pressed mouse becomes the selected one")
+    }
+
+    // MARK: Clicks
+
+    func testUnmappedAndPrimaryButtonsAreLeftAlone() {
+        XCTAssertEqual(click(back), [])
+        XCTAssertEqual(click(0), [])
+        XCTAssertEqual(click(1), [])
+    }
+
+    func testPresets() {
+        store.apply(copyPaste, to: "a", app: nil)
+        XCTAssertTrue(store.isActive(copyPaste, on: "a", app: nil))
+        XCTAssertFalse(store.isActive(browse, on: "a", app: nil))
+        XCTAssertEqual(click(front), .commands("copy"))
+        XCTAssertEqual(click(back), .commands("paste"))
+        XCTAssertEqual(click(back, on: "b"), [], "another mouse keeps its own settings")
+    }
+
+    func testReleaseFollowsItsPressWhenSettingsChangeInBetween() {
+        set("copy", for: front)
+        XCTAssertTrue(store.handle(front, down: true, from: "a"))
+        store.set(.normal, for: front, on: "a", app: nil)
+        XCTAssertTrue(store.handle(front, down: false, from: "a"))
+    }
+
+    func testDoesNothingWhileSwitchedOff() {
+        set("copy", for: front)
+        store.enabled = false
+        XCTAssertEqual(click(front), [])
+    }
+
+    func testDoNothingBlocksTheClick() {
+        set("nothing", for: front)
+        XCTAssertTrue(store.handle(front, down: true, from: "a"))
+        XCTAssertTrue(store.handle(front, down: false, from: "a"))
+    }
+
+    // MARK: Apps
+
+    func testAppsInheritAndOverride() {
+        store.apply(copyPaste, to: "a", app: nil)
+        store.addApp("web", on: "a")
+        XCTAssertEqual(store.scope, "web")
+        XCTAssertEqual(click(front, in: "web"), .commands("copy"), "a new app starts out the same as all apps")
+
+        set("forward", for: front, app: "web")
+        XCTAssertEqual(click(front, in: "web"), .commands("forward"))
+        XCTAssertEqual(click(back, in: "web"), .commands("paste"), "the other button still inherits")
+        XCTAssertEqual(click(front, in: "other"), .commands("copy"), "other apps are unaffected")
+
+        store.set(.normal, for: front, on: "a", app: "web")
+        XCTAssertEqual(click(front, in: "web"), [], "an app can go back to a normal click")
+        store.addApp("web", on: "a")
+        XCTAssertEqual(store.choice(front, on: "a", app: "web"), .normal, "adding an app twice keeps its settings")
+
+        store.set(nil, for: front, on: "a", app: "web")
+        XCTAssertEqual(click(front, in: "web"), .commands("copy"), "clearing an override inherits again")
+    }
+
+    func testAppsWithTheirOwnPresets() throws {
+        let pack = try XCTUnwrap(AppPack.all.first), app = pack.apps[0], preset = pack.presets[0]
+        set("copy", for: front)
+        store.addApp(app, on: "a")
+        XCTAssertEqual(click(back, in: app), .commands(preset.back), "starts with the app's first preset")
+        XCTAssertEqual(click(front, in: "other"), .commands("copy"))
+
+        set("undo", for: back, app: app)
+        store.addApp(app, on: "a")
+        XCTAssertEqual(store.choice(back, on: "a", app: app), .command("undo"), "adding it again keeps your changes")
+        store.addApp(app, on: "b")
+        XCTAssertNil(store.choice(back, on: "b", app: app), "no preset for a mouse without side buttons")
+        XCTAssertEqual(Store(file: file).config, store.config, "survives a restart")
+    }
+
+    // MARK: Held keys
+
+    func testHeldKeys() {
+        set("copy", for: front)
+        XCTAssertEqual(click(front, holding: .command), .commands("copy"), "with nothing set, acts as a plain click")
+
+        set("undo", for: front, holding: .command)
+        XCTAssertEqual(click(front, holding: .command), .commands("undo"))
+        XCTAssertEqual(click(front), .commands("copy"))
+        XCTAssertEqual(click(front, holding: [.command, .shift]), .commands("copy"), "⇧⌘ is not ⌘")
+
+        store.set(.normal, for: front, holding: .option, on: "a", app: nil)
+        XCTAssertEqual(click(front, holding: .option), [], "a held key can bring back the normal click")
+        XCTAssertTrue(store.uses(.option, on: "a", app: nil))
+        XCTAssertFalse(store.uses(.shift, on: "a", app: nil))
+    }
+
+    func testHeldKeysWinOverTheApp() {
+        set("undo", for: front, holding: .command)
+        set("forward", for: front, app: "web")
+        XCTAssertEqual(click(front, in: "web", holding: .command), .commands("undo"))
+        XCTAssertEqual(click(front, in: "web"), .commands("forward"))
+        set("redo", for: front, holding: .command, app: "web")
+        XCTAssertEqual(click(front, in: "web", holding: .command), .commands("redo"), "an app can have its own")
+    }
+
+    func testIgnoresCapsLockAndFn() {
+        let noise: Modifiers = [.command, .capsLock, .function, .numericPad]
+        XCTAssertEqual(noise.clickable, .command)
+    }
+
+    // MARK: Hold and swipe, repeating
+
+    private func swipe(_ x: Double, _ y: Double) -> [Action] {
+        performed = []
+        _ = store.handle(front, down: true, from: "a")
+        for _ in 0..<20 {
+            XCTAssertTrue(store.drag(front, x: x, y: y))
+            XCTAssertFalse(store.drag(back, x: x, y: y), "follows only the held button")
+        }
+        _ = store.handle(front, down: false, from: "a")
+        return performed
+    }
+
+    func testSwipesFourWaysOncePerPress() {
+        set("swipe", for: front)
+        XCTAssertEqual(swipe(-10, 2), .commands("previousSpace"))
+        XCTAssertEqual(swipe(10, 2), .commands("nextSpace"))
+        XCTAssertEqual(swipe(1, -10), .commands("missionControl"))
+        XCTAssertEqual(swipe(1, 10), .commands("appWindows"))
+        XCTAssertEqual(swipe(1, 1), .commands("missionControl"), "a small wobble is still a click")
+        XCTAssertFalse(store.drag(front, x: 99, y: 0), "nothing follows the release")
+    }
+
+    func testRepeatsWhileHeld() {
+        set("volumeUp", for: front)
+        _ = store.handle(front, down: true, from: "a")
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.8))
+        _ = store.handle(front, down: false, from: "a")
+        let count = performed.count
+        XCTAssertGreaterThanOrEqual(count, 3)
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.3))
+        XCTAssertEqual(performed.count, count, "stops on release")
+    }
+}
