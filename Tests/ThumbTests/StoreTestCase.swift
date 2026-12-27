@@ -16,6 +16,8 @@ class StoreTestCase: XCTestCase {
     var performed: [Action] = []
     var pointerChanges: [String] = []
     var tapMasks: [CGEventMask] = []
+    var clicks: [Int] = []
+    var scrolled: (x: Int, y: Int) = (0, 0)
 
     override func setUp() {
         folder = FileManager.default.temporaryDirectory.appending(path: "thumb-tests-\(UUID().uuidString)")
@@ -23,6 +25,8 @@ class StoreTestCase: XCTestCase {
         performed = []
         pointerChanges = []
         tapMasks = []
+        clicks = []
+        scrolled = (0, 0)
         restart()
     }
 
@@ -31,6 +35,8 @@ class StoreTestCase: XCTestCase {
         store = Store(file: file)
         store.perform = { [unowned self] in performed.append($0) }
         store.setPointer = { [unowned self] in pointerChanges.append("\($3) \($0) \($1)" + ($2 == 1 ? "" : " x\($2)")) }
+        store.sendClick = { [unowned self] in clicks.append($0) }
+        store.sendScroll = { [unowned self] x, y, _ in scrolled = (scrolled.x + Int(x), scrolled.y + Int(y)) }
         store.createTap = { [unowned self] _, mask in
             tapMasks.append(mask)
             return nil

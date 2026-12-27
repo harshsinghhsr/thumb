@@ -1,7 +1,7 @@
 import ServiceManagement
 import SwiftUI
 
-/// Settings for Thumb itself, below both tabs.
+/// The General tab: settings for Thumb itself.
 struct AppSettings: View {
     @Bindable var store: Store
     @AppStorage("showInMenuBar") private var showInMenuBar = true
@@ -27,20 +27,30 @@ struct AppSettings: View {
             if !showInMenuBar, !showInDock {
                 note("Close this window and Thumb keeps working, out of sight. Open Thumb again to come back here.")
             }
-            Button(action: showFile) {
-                HStack {
-                    Text("Show settings file")
-                    Spacer()
-                    Image(systemName: "arrow.up.forward").font(.callout).foregroundStyle(.secondary)
-                }
-                .contentShape(.rect)
-            }
-            .buttonStyle(.plain)
+            link("Show settings file", action: showFile)
+            link("Check for updates", detail: Self.version) { NSWorkspace.shared.open(Self.latestRelease) }
+                .help("Opens the download page in your browser. Thumb itself never goes online.")
         }
         // It can also be changed in System Settings, so look again on returning to Thumb.
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             login = SMAppService.mainApp.status
         }
+    }
+
+    private static let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
+    static let latestRelease = URL(string: "https://github.com/harshsinghhsr/thumb/releases/latest")!
+
+    private func link(_ title: String, detail: String = "", action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack {
+                Text(title)
+                Spacer()
+                Text(detail).monospacedDigit().foregroundStyle(.secondary)
+                Image(systemName: "arrow.up.forward").font(.callout).foregroundStyle(.secondary)
+            }
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
     }
 
     private func note(_ text: String) -> some View {

@@ -48,7 +48,12 @@ struct ThumbApp: App {
         .windowStyle(.hiddenTitleBar)
         .windowResizability(.contentMinSize)
         .defaultSize(width: 870, height: 570)
-        .commands { CommandGroup(replacing: .newItem) {} }
+        .commands {
+            CommandGroup(replacing: .newItem) {}
+            CommandGroup(after: .appInfo) {
+                Button("Check for Updates…") { NSWorkspace.shared.open(AppSettings.latestRelease) }
+            }
+        }
 
         MenuBarExtra(isInserted: $showInMenuBar) {
             MenuBarItems(store: store)

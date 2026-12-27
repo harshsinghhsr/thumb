@@ -1,6 +1,6 @@
 import AppKit
 
-/// Sends key presses, media keys and window commands to macOS.
+/// Sends key presses, media keys, window commands, clicks and scrolling to macOS.
 enum KeySender {
     static func key(_ code: UInt16, _ flags: CGEventFlags) {
         let source = CGEventSource(stateID: .hidSystemState)
@@ -20,6 +20,30 @@ enum KeySender {
                 data1: (key << 16) | ((down ? 0xA : 0xB) << 8), data2: -1
             )?.cgEvent?.post(tap: .cghidEventTap)
         }
+    }
+
+    private static let mark: Int64 = 0x5468756D62 // "Thumb"
+
+    /// Thumb's own clicks and scrolling pass through its event tap too, which has to leave them alone.
+    static func sent(_ event: CGEvent) -> Bool { event.getIntegerValueField(.eventSourceUserData) == mark }
+
+    static func click(_ button: Int) {
+        guard let place = CGEvent(source: nil)?.location, let number = CGMouseButton(rawValue: UInt32(button)) else { return }
+        for type in [CGEventType.otherMouseDown, .otherMouseUp] {
+            let event = CGEvent(mouseEventSource: nil, mouseType: type, mouseCursorPosition: place, mouseButton: number)
+            event?.setIntegerValueField(.eventSourceUserData, value: mark)
+            event?.post(tap: .cgSessionEventTap)
+        }
+    }
+
+    /// Scrolls by pixels and puts the pointer back, because macOS has already moved it.
+    static func scroll(x: Int32, y: Int32, pointer: CGPoint) {
+        CGWarpMouseCursorPosition(pointer)
+        CGAssociateMouseAndMouseCursorPosition(1) // otherwise macOS ignores the mouse for a moment
+        guard x != 0 || y != 0 else { return }
+        let event = CGEvent(scrollWheelEvent2Source: nil, units: .pixel, wheelCount: 2, wheel1: y, wheel2: x, wheel3: 0)
+        event?.setIntegerValueField(.eventSourceUserData, value: mark)
+        event?.post(tap: .cgSessionEventTap)
     }
 
     /// Private but long-stable Dock call. Works even if the user turned off the F-key shortcuts.

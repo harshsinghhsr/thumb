@@ -1,6 +1,6 @@
 import Foundation
 
-/// Pointer speed and scrolling, per mouse.
+/// Pointer speed, scrolling and the double-click fix, per mouse.
 extension Store {
     /// Pointer and scrolling settings of one mouse.
     func movement(_ id: String?) -> MouseSettings { id.flatMap { config.mice[$0] } ?? MouseSettings() }
@@ -20,6 +20,7 @@ extension Store {
             ($0.pointerSpeed, $0.pointerAcceleration) = (nil, nil)
             ($0.scrollSpeed, $0.scrollAcceleration) = (fresh.scrollSpeed, fresh.scrollAcceleration)
             ($0.reverseScroll, $0.zoomWithCommand) = (fresh.reverseScroll, fresh.zoomWithCommand)
+            $0.fixDoubleClicks = fresh.fixDoubleClicks
         }
     }
 

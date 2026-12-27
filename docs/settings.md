@@ -43,6 +43,7 @@ Each mouse is listed by its maker and model number, so the easiest way to start 
 | `scrollAcceleration` | `false` makes every wheel step the same size | `true` |
 | `reverseScroll` | Turn the scrolling direction around | `false` |
 | `zoomWithCommand` | Hold ⌘ and turn the wheel to zoom | `false` |
+| `fixDoubleClicks` | Ignore a press that comes within 30 milliseconds of the last release | `false` |
 
 `name` and `extraButtons` are filled in by Thumb.
 
@@ -62,10 +63,10 @@ Each mouse is listed by its maker and model number, so the easiest way to start 
 | Windows | `stageManager`, `missionControl`, `appWindows`, `showDesktop`, `swipe`, `previousSpace`, `nextSpace` |
 | Editing | `copy`, `paste`, `cut`, `undo`, `redo`, `selectAll` |
 | Browsing | `back`, `forward`, `newTab`, `closeTab`, `reopenTab`, `reload`, `zoomIn`, `zoomOut` |
-| Pointer | `pointerSpeed`, `slowPointer` |
+| Pointer | `scroll`, `pointerSpeed`, `slowPointer` |
 | Media | `playPause`, `nextTrack`, `previousTrack`, `volumeUp`, `volumeDown`, `mute` |
 | System | `screenshot`, `spotlight`, `minimise`, `brightnessUp`, `brightnessDown`, `nothing`, `lock` |
 
-`pointerSpeed` switches between normal, double and half speed until you quit Thumb. `slowPointer` works while the button is down.
+`scroll` scrolls while you hold the button and move the mouse, and follows `scrollSpeed`. `pointerSpeed` switches between normal, double and half speed until you quit Thumb. `slowPointer` works while the button is down.
 
 Commands for particular apps are listed in [`AppPresets.swift`](../Sources/Thumb/Actions/AppPresets.swift).

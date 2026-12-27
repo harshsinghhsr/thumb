@@ -159,6 +159,74 @@ final class ButtonTests: StoreTestCase {
         XCTAssertFalse(store.drag(front, x: 99, y: 0, from: "a"), "nothing follows the release")
     }
 
+    // MARK: Hold and scroll
+
+    private func holdAndScroll(_ x: Double, _ y: Double, times: Int = 10) -> (x: Int, y: Int) {
+        scrolled = (0, 0)
+        XCTAssertTrue(store.handle(front, down: true, from: "a"))
+        for _ in 0..<times {
+            XCTAssertTrue(store.dragScroll(front, x: x, y: y, from: "a"))
+            XCTAssertFalse(store.dragScroll(back, x: x, y: y, from: "a"), "follows only the held button")
+            XCTAssertFalse(store.dragScroll(front, x: x, y: y, from: "b"), "on the same mouse")
+        }
+        XCTAssertTrue(store.handle(front, down: false, from: "a"))
+        XCTAssertFalse(store.dragScroll(front, x: x, y: y, from: "a"), "nothing follows the release")
+        return scrolled
+    }
+
+    func testHoldAndScroll() {
+        set("scroll", for: front)
+        XCTAssertTrue(holdAndScroll(0, 10) == (0, -200), "moving down shows what is further down")
+        XCTAssertTrue(holdAndScroll(-10, 0) == (200, 0))
+        XCTAssertEqual(clicks, [], "scrolling is not a click")
+        store.setMovement(on: "a") { $0.scrollSpeed = 0.1 }
+        XCTAssertTrue(holdAndScroll(0, 1, times: 100) == (0, -20) || scrolled == (0, -19), "slow movement adds up: \(scrolled)")
+    }
+
+    func testAClickOnAScrollingButtonStaysAClick() {
+        set("scroll", for: wheel)
+        _ = store.handle(wheel, down: true, from: "a")
+        XCTAssertTrue(store.dragScroll(wheel, x: 1, y: -2, from: "a"))
+        XCTAssertTrue(store.handle(wheel, down: false, from: "a"))
+        XCTAssertEqual(clicks, [wheel])
+        XCTAssertTrue(scrolled == (0, 0), "a shaking hand does not scroll")
+        XCTAssertEqual(performed, [])
+    }
+
+    func testUnpluggingEndsTheScrollingWithoutAClick() {
+        set("scroll", for: front)
+        _ = store.handle(front, down: true, from: "a")
+        store.update(mice: [b, c])
+        XCTAssertNil(store.scrolling)
+        XCTAssertEqual(clicks, [])
+    }
+
+    // MARK: Double-click fix
+
+    /// Presses at the given milliseconds, 5 ms each, and returns which presses got through.
+    private func presses(_ button: Int = 0, at times: [Double], on mouse: String? = "a") -> [Bool] {
+        times.map { time in
+            let hidden = store.isBounce(button, down: true, at: time / 1000, from: mouse)
+            XCTAssertEqual(store.isBounce(button, down: false, at: (time + 5) / 1000, from: mouse), hidden, "a release matches its press")
+            return !hidden
+        }
+    }
+
+    func testIgnoresTheSecondClickOfAWornSwitch() {
+        XCTAssertEqual(presses(at: [1000, 1010]), [true, true], "off until chosen")
+        store.setMovement(on: "a") { $0.fixDoubleClicks = true }
+        XCTAssertEqual(presses(at: [2000, 2010, 2025]), [true, false, false])
+        XCTAssertEqual(presses(at: [3000, 3080]), [true, true], "a quick real double click")
+        XCTAssertEqual(presses(at: [4000, 4010], on: "b"), [true, true], "only on this mouse")
+        XCTAssertEqual(presses(at: [5000, 5010], on: nil), [true, true], "clicks made by other apps")
+        XCTAssertEqual(presses(1, at: [6000]) + presses(0, at: [6010]), [true, true], "two different buttons")
+        XCTAssertEqual(presses(at: [6500]), [true])
+        XCTAssertTrue(store.isBounce(0, down: true, at: 6.51, from: "a"), "and its release gets lost")
+        XCTAssertEqual(presses(at: [6800]), [true], "the next click does not get stuck")
+        store.resetMovement(on: "a")
+        XCTAssertEqual(presses(at: [7000, 7010]), [true, true])
+    }
+
     func testRepeatsWhileHeld() {
         set("volumeUp", for: front)
         _ = store.handle(front, down: true, from: "a")
@@ -221,8 +289,24 @@ final class ButtonTests: StoreTestCase {
         XCTAssertEqual(tapMasks.last.map { $0 & (dragging | scrolling) }, 0, "asks only for what is needed")
         set("swipe", for: front)
         XCTAssertEqual(tapMasks.last.map { $0 & dragging }, dragging)
+        set("copy", for: front)
+        XCTAssertEqual(tapMasks.last.map { $0 & dragging }, 0)
+        set("scroll", for: front)
+        XCTAssertEqual(tapMasks.last.map { $0 & dragging }, dragging)
         store.setMovement(on: "a") { $0.reverseScroll = true }
         XCTAssertEqual(tapMasks.last.map { $0 & scrolling }, scrolling)
+    }
+
+    func testListensToTheMainButtonsOnlyForTheDoubleClickFix() {
+        let left: CGEventMask = 1 << CGEventType.leftMouseDown.rawValue | 1 << CGEventType.leftMouseUp.rawValue
+        store.trusted = true
+        set("copy", for: front)
+        XCTAssertEqual(tapMasks.last.map { $0 & left }, 0)
+        store.setMovement(on: "a") { $0.fixDoubleClicks = true }
+        XCTAssertEqual(tapMasks.last.map { $0 & left }, left)
+        store.update(mice: [b, c])
+        store.updateTap()
+        XCTAssertEqual(tapMasks.last.map { $0 & left }, 0, "that mouse is gone")
     }
 
     func testDoesNotListenWithoutPermission() {

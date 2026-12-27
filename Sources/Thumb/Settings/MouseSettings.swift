@@ -15,6 +15,7 @@ struct MouseSettings: Codable, Equatable {
     var scrollAcceleration = true
     var reverseScroll = false
     var zoomWithCommand = false
+    var fixDoubleClicks = false
     var extraButtons: [Int] = []       // buttons this mouse sent without announcing them
 
     var changesPointer: Bool { pointerSpeed != nil || pointerAcceleration != nil }
@@ -44,6 +45,7 @@ struct MouseSettings: Codable, Equatable {
         scrollSpeed = min(max(try values.decodeIfPresent(Double.self, forKey: .scrollSpeed) ?? 1, 0.1), 10)
         scrollAcceleration = try values.decodeIfPresent(Bool.self, forKey: .scrollAcceleration) ?? true
         zoomWithCommand = try values.decodeIfPresent(Bool.self, forKey: .zoomWithCommand) ?? false
+        fixDoubleClicks = try values.decodeIfPresent(Bool.self, forKey: .fixDoubleClicks) ?? false
         extraButtons = try values.decodeIfPresent([Int].self, forKey: .extraButtons) ?? []
     }
 

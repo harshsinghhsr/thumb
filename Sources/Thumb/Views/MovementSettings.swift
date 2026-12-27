@@ -34,9 +34,13 @@ struct MovementSettings: View {
             SettingSwitch("Hold ⌘ to zoom", isOn: bind(now.zoomWithCommand) { $0.zoomWithCommand = $1 })
                 .help("Hold Command and turn the wheel to zoom in or out.")
 
+            Text("Clicks").fontWeight(.semibold).padding(.top, 10)
+            SettingSwitch("Fix double clicks", isOn: bind(now.fixDoubleClicks) { $0.fixDoubleClicks = $1 })
+                .help("For a worn mouse that clicks twice when you click once. Your own double clicks still work.")
+
             Button("Reset to Mac settings") { if let mouse { store.resetMovement(on: mouse.id) } }
                 .controlSize(.small)
-                .disabled(!now.changesPointer && !now.changesWheel && step == 1)
+                .disabled(!now.changesPointer && !now.changesWheel && !now.fixDoubleClicks && step == 1)
                 .padding(.top, 4)
         }
         .padding(.horizontal, 10)

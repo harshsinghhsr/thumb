@@ -24,5 +24,5 @@ Edit `~/Library/Application Support/Thumb/config.json`. [docs/settings.md](docs/
 Read [CONTRIBUTING.md](CONTRIBUTING.md) first: it has the folder map, the guidelines and the steps for common changes. Done when `swift test` and `scripts/build.sh` both pass.
 
 - `scripts/build.sh run` quits the copy the person is using. Use plain `scripts/build.sh` unless they want to try the change.
-- Real clicks cannot be tested from a terminal. Tests replace `Store.perform`, `setPointer` and `createTap`, so keep new input logic in `Store` where they reach it.
+- Real clicks cannot be tested from a terminal. Tests replace `Store.perform`, `setPointer`, `sendClick`, `sendScroll` and `createTap`, so keep new input logic in `Store` where they reach it.
 - `swift test` needs Xcode. The Command Line Tools can only build.

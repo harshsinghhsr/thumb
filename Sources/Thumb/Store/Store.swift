@@ -35,15 +35,22 @@ final class Store {
     @ObservationIgnored var slowing: Press? // a "Slow pointer" button that is down
     @ObservationIgnored var swallowed: Set<Press> = [] // buttons whose press was hidden from other apps
     @ObservationIgnored var swipe: (press: Press, x: Double, y: Double, done: Bool)?
+    @ObservationIgnored var scrolling: (press: Press, pointer: CGPoint, x: Double, y: Double, moved: Bool)?
+    @ObservationIgnored var released: [Press: Double] = [:] // when each button last came up
+    @ObservationIgnored var bounced: Set<Press> = [] // presses hidden because a worn switch made them up
     @ObservationIgnored var repeater: (press: Press, timer: Timer)?
     @ObservationIgnored var lastZoom = 0.0
     @ObservationIgnored var scrollCarry = Wheel.Carry()
     @ObservationIgnored var steered: Set<String> = [] // mice whose pointer speed Thumb has changed
 
-    // Tests replace these three, so they never catch a real click, move a real pointer or press a key.
+    // Tests replace these, so they never catch a real click, move a real pointer or press a key.
     @ObservationIgnored var createTap: (Store, CGEventMask) -> CFMachPort? = Store.eventTap
     @ObservationIgnored var setPointer: (_ speed: Double, _ accelerates: Bool, _ factor: Double, _ id: String) -> Void = {
         Pointer.set(speed: $0, accelerates: $1, factor: $2, on: $3)
+    }
+    @ObservationIgnored var sendClick: (_ button: Int) -> Void = { KeySender.click($0) }
+    @ObservationIgnored var sendScroll: (_ x: Int32, _ y: Int32, _ pointer: CGPoint) -> Void = {
+        KeySender.scroll(x: $0, y: $1, pointer: $2)
     }
     @ObservationIgnored var perform: (Action) -> Void = { action in DispatchQueue.main.async { action.run() } }
 

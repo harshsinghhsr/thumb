@@ -74,6 +74,7 @@ struct Command: Identifiable {
             .init("mute", "Mute", "speaker.slash", .media(7)),
         ]),
         ("Pointer", [
+            .init("scroll", "Hold and scroll", "arrow.up.and.down.circle", .store),
             .init("pointerSpeed", "Pointer speed", "cursorarrow.motionlines", .store),
             .init("slowPointer", "Slow pointer", "scope", .store),
         ]),

@@ -13,7 +13,9 @@
 - **Remap mouse buttons.** The wheel click (middle click), both side buttons and any extra buttons can copy, paste, go back and forward, switch spaces, open Mission Control, toggle Stage Manager, control music, open an app or press any keyboard shortcut you record.
 - **Presets.** Set both side buttons with one click.
 - **Hold and swipe.** Hold a button and move the mouse to change space or see your windows, like a trackpad gesture.
+- **Hold and scroll.** Hold a button and move the mouse to scroll in any direction. A plain click still does what it always did.
 - **A DPI button on any mouse.** **Pointer speed** switches between normal, double and half speed. **Slow pointer** slows it down while you hold the button, for precise work.
+- **Fix double clicks.** For a worn mouse that clicks twice when you click once.
 - **Out of the way.** Close the window and it keeps working. You can hide the Dock and menu bar icons too.
 
 Thumb finds your mouse by itself and remembers settings for each model.
@@ -100,6 +102,12 @@ macOS passes side buttons on to the app you are using, and many apps ignore them
 **How do I turn off mouse acceleration on a Mac?**
 Open **Movement** and switch off **Acceleration** under **Pointer**. The pointer then follows your hand exactly.
 
+**My mouse clicks twice when I click once. Can Thumb fix that?**
+Often, yes. Open **Movement** and switch on **Fix double clicks**. Thumb then ignores a second click that comes faster than a finger can press. Your own double clicks still work. It cannot help if the button lets go while you drag something.
+
+**How do I update Thumb?**
+Open **General** and click **Check for updates**. It opens the download page in your browser and shows the version you have, so you can compare.
+
 **Will it work with my mouse?**
 Any USB or Bluetooth mouse that macOS recognises should work. It has been tested with a Lenovo WL310. If yours does not work, please [open an issue](https://github.com/harshsinghhsr/thumb/issues).
 
@@ -117,7 +125,7 @@ No. It never connects to the internet. See below.
 
 ## Privacy
 
-Thumb needs Accessibility access because macOS requires it for any app that changes what a click does. It listens to the extra mouse buttons, and to scrolling only when a setting needs it. It reads the keyboard only inside its own window, while you record a shortcut. It never connects to the internet.
+Thumb needs Accessibility access because macOS requires it for any app that changes what a click does. It listens to the extra mouse buttons, and to scrolling or the two main buttons only when a setting needs it. It reads the keyboard only inside its own window, while you record a shortcut. It never connects to the internet.
 
 ## Settings file
 

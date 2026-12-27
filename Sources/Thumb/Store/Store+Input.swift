@@ -21,6 +21,10 @@ extension Store {
             swipe = (press, 0, 0, false)
             return true
         }
+        if action == .command("scroll") {
+            scrolling = (press, CGEvent(source: nil)?.location ?? .zero, 0, 0, false)
+            return true
+        }
         if let id, action == .command("pointerSpeed") { changePointerStep(on: id) }
         if action == .command("slowPointer") {
             slowing = press
@@ -33,6 +37,7 @@ extension Store {
 
     private func release(_ press: Press) -> Bool {
         if let swipe, swipe.press == press, !swipe.done { perform(.command("missionControl")) } // a click without moving
+        if let scrolling, scrolling.press == press, !scrolling.moved { sendClick(press.button) } // still an ordinary click
         // Swallow a release only if its press was, even when settings changed in between.
         let wasSwallowed = swallowed.contains(press)
         forgetPresses { $0 == press }
@@ -43,6 +48,7 @@ extension Store {
         if pressed.contains(where: matches) { pressed = pressed.filter { !matches($0) } }
         swallowed = swallowed.filter { !matches($0) }
         if let swipe, matches(swipe.press) { self.swipe = nil }
+        if let scrolling, matches(scrolling.press) { self.scrolling = nil }
         if let slowing, matches(slowing) {
             self.slowing = nil
             updatePointer()
@@ -76,6 +82,43 @@ extension Store {
             perform(.command(sideways ? (move.x < 0 ? "previousSpace" : "nextSpace") : (move.y < 0 ? "missionControl" : "appWindows")))
         }
         swipe = move
+        return true
+    }
+
+    /// Scrolls while a "Hold and scroll" button is down. Returns true if that button owns the movement.
+    func dragScroll(_ button: Int, x: Double, y: Double, from sender: String?) -> Bool {
+        guard var move = scrolling, move.press == Press(button: button, mouse: sender ?? selectedID) else { return false }
+        move.x += x
+        move.y += y
+        if max(abs(move.x), abs(move.y)) >= 4 { move.moved = true } // less is a hand that shook during a click
+        var sent = (x: 0.0, y: 0.0)
+        if move.moved {
+            // Moving down shows what is further down. The part of a pixel left over waits for the next movement.
+            let speed = 2 * movement(move.press.mouse).scrollSpeed
+            sent = ((-move.x * speed).rounded(.towardZero), (-move.y * speed).rounded(.towardZero))
+            move.x += sent.x / speed
+            move.y += sent.y / speed
+        }
+        scrolling = move
+        sendScroll(Int32(sent.x), Int32(sent.y), move.pointer)
+        return true
+    }
+
+    /// Worn switches let go and press again within a few milliseconds, which no finger can do.
+    /// Returns true when the event belongs to such a press and should not reach anything.
+    func isBounce(_ button: Int, down: Bool, at time: Double, from sender: String?) -> Bool {
+        // Trackpads name themselves and clicks made by other apps have no sender, so neither is ever held back.
+        guard let sender else { return false }
+        let press = Press(button: button, mouse: sender)
+        guard down else {
+            released[press] = time
+            return bounced.remove(press) != nil
+        }
+        guard movement(sender).fixDoubleClicks, let last = released[press], time - last < 0.03 else {
+            bounced.remove(press) // in case macOS lost the release of a hidden press
+            return false
+        }
+        bounced.insert(press)
         return true
     }
 

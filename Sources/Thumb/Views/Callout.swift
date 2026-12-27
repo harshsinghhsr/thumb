@@ -54,7 +54,7 @@ struct Callout: View {
             .buttonStyle(.plain)
             .menuIndicator(.hidden)
             .accessibilityLabel("\(holding.symbols)\(MouseButton.title(button)): \(current.title)")
-            .help(current == .command("swipe") ? Self.swipeHelp : "")
+            .help(current == .command("swipe") ? Self.swipeHelp : current == .command("scroll") ? Self.scrollHelp : "")
         }
     }
 
@@ -82,6 +82,8 @@ struct Callout: View {
         case .plainClick: "\(click) (not set)"
         }
     }
+
+    private static let scrollHelp = "Hold the button and move the mouse to scroll. Just a click still does what it always did."
 
     private static let swipeHelp = """
         Hold the button and move the mouse. Left or right: switch space. \
