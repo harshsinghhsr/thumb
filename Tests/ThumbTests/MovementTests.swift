@@ -101,4 +101,47 @@ final class MovementTests: StoreTestCase {
         store.releasePointer()
         XCTAssertEqual(pointerChanges.last, systemPointer)
     }
+
+    // MARK: Pointer speed from a button
+
+    func testChangingThePointerSpeedFromAButton() {
+        set("pointerSpeed", for: front)
+        for speed in [" x2.0", " x0.5", ""] {
+            XCTAssertTrue(store.handle(front, down: true, from: "a"))
+            XCTAssertTrue(store.handle(front, down: false, from: "a"))
+            XCTAssertEqual(pointerChanges.last, systemPointer + speed)
+        }
+        XCTAssertFalse(pointerChanges.contains { !$0.hasPrefix("a ") }, "other mice keep their speed")
+        XCTAssertNil(store.config.mice["a"]?.pointerSpeed, "nothing is saved")
+    }
+
+    func testSlowPointerLastsAsLongAsTheButton() {
+        set("slowPointer", for: front)
+        _ = store.handle(front, down: true, from: "a")
+        XCTAssertEqual(pointerChanges.last, systemPointer + " x0.35")
+        _ = store.handle(back, down: true, from: "a")
+        _ = store.handle(back, down: false, from: "a")
+        XCTAssertEqual(pointerChanges.last, systemPointer + " x0.35", "another button changes nothing")
+        _ = store.handle(front, down: false, from: "a")
+        XCTAssertEqual(pointerChanges.last, systemPointer)
+    }
+
+    func testNothingLeavesThePointerSlow() {
+        set("slowPointer", for: front)
+        _ = store.handle(front, down: true, from: "a")
+        store.releasePointer()
+        XCTAssertEqual(pointerChanges.last, systemPointer, "quitting")
+
+        set("pointerSpeed", for: back)
+        _ = store.handle(front, down: false, from: "a")
+        _ = store.handle(back, down: true, from: "a")
+        store.resetMovement(on: "a")
+        XCTAssertEqual(pointerChanges.last, systemPointer, "Reset to Mac settings")
+        XCTAssertEqual(store.pointerStep("a"), 1)
+
+        _ = store.handle(back, down: true, from: "a")
+        store.enabled = false
+        store.updatePointer()
+        XCTAssertEqual(pointerChanges.last, systemPointer, "switching Thumb off")
+    }
 }

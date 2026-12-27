@@ -55,7 +55,7 @@ struct Stage: View {
                 ScrollView {
                     VStack(spacing: 8) { ForEach(extras, id: \.self) { callout($0, mouse, lit) } }
                 }
-                .frame(height: min(CGFloat(extras.count) * 60 - 8, 112))
+                .frame(height: min(CGFloat(extras.count) * 60 - 8, store.trusted ? 142 : 112)) // half a row shows there is more
             } else if store.trusted {
                 Text(buttons.isEmpty ? "This mouse only announces left and right buttons. If it has more, press one to add it here."
                      : "Press any other button on this mouse to add it here.")

@@ -7,7 +7,7 @@ struct Command: Identifiable {
         case dock(String)
         case media(Int)
         case stageManager
-        case swipe // handled by Store, which follows the mouse while the button is down
+        case store // handled by Store, because it depends on the mouse or on how long the button is down
         case nothing
     }
 
@@ -24,7 +24,7 @@ struct Command: Identifiable {
         case .dock(let name): KeySender.dock(name)
         case .media(let key): KeySender.media(key)
         case .stageManager: KeySender.toggleStageManager()
-        case .swipe, .nothing: break
+        case .store, .nothing: break
         }
     }
 
@@ -43,7 +43,7 @@ struct Command: Identifiable {
             .init("missionControl", "Mission Control", "rectangle.3.group", .dock("com.apple.expose.awake")),
             .init("appWindows", "App windows", "macwindow.on.rectangle", .dock("com.apple.expose.front.awake")),
             .init("showDesktop", "Show desktop", "menubar.dock.rectangle", .dock("com.apple.showdesktop.awake")),
-            .init("swipe", "Hold and swipe", "arrow.up.and.down.and.arrow.left.and.right", .swipe),
+            .init("swipe", "Hold and swipe", "arrow.up.and.down.and.arrow.left.and.right", .store),
             .init("previousSpace", "Previous space", "arrow.left.to.line", .key(123, [.maskControl, .maskSecondaryFn, .maskNumericPad])),
             .init("nextSpace", "Next space", "arrow.right.to.line", .key(124, [.maskControl, .maskSecondaryFn, .maskNumericPad])),
         ]),
@@ -72,6 +72,10 @@ struct Command: Identifiable {
             .init("volumeUp", "Volume up", "speaker.wave.3", .media(0)),
             .init("volumeDown", "Volume down", "speaker.wave.1", .media(1)),
             .init("mute", "Mute", "speaker.slash", .media(7)),
+        ]),
+        ("Pointer", [
+            .init("pointerSpeed", "Pointer speed", "cursorarrow.motionlines", .store),
+            .init("slowPointer", "Slow pointer", "scope", .store),
         ]),
         ("System", [
             .init("screenshot", "Screenshot an area", "camera.viewfinder", .key(21, [.maskCommand, .maskShift])),

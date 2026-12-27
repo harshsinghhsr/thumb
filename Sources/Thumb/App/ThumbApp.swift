@@ -46,7 +46,8 @@ struct ThumbApp: App {
             ContentView(store: store)
         }
         .windowStyle(.hiddenTitleBar)
-        .windowResizability(.contentSize)
+        .windowResizability(.contentMinSize)
+        .defaultSize(width: 870, height: 570)
         .commands { CommandGroup(replacing: .newItem) {} }
 
         MenuBarExtra(isInserted: $showInMenuBar) {

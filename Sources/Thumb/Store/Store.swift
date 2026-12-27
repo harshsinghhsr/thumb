@@ -31,6 +31,8 @@ final class Store {
     // Used by the extensions.
     @ObservationIgnored var tap: CFMachPort?
     @ObservationIgnored var tapMask: CGEventMask = 0
+    var pointerSteps: [String: Int] = [:] // by mouse, forgotten when Thumb quits
+    @ObservationIgnored var slowing: Press? // a "Slow pointer" button that is down
     @ObservationIgnored var swallowed: Set<Press> = [] // buttons whose press was hidden from other apps
     @ObservationIgnored var swipe: (press: Press, x: Double, y: Double, done: Bool)?
     @ObservationIgnored var repeater: (press: Press, timer: Timer)?
@@ -40,8 +42,8 @@ final class Store {
 
     // Tests replace these three, so they never catch a real click, move a real pointer or press a key.
     @ObservationIgnored var createTap: (Store, CGEventMask) -> CFMachPort? = Store.eventTap
-    @ObservationIgnored var setPointer: (_ speed: Double, _ accelerates: Bool, _ id: String) -> Void = {
-        Pointer.set(speed: $0, accelerates: $1, on: $2)
+    @ObservationIgnored var setPointer: (_ speed: Double, _ accelerates: Bool, _ factor: Double, _ id: String) -> Void = {
+        Pointer.set(speed: $0, accelerates: $1, factor: $2, on: $3)
     }
     @ObservationIgnored var perform: (Action) -> Void = { action in DispatchQueue.main.async { action.run() } }
 

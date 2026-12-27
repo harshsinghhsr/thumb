@@ -21,6 +21,11 @@ extension Store {
             swipe = (press, 0, 0, false)
             return true
         }
+        if let id, action == .command("pointerSpeed") { changePointerStep(on: id) }
+        if action == .command("slowPointer") {
+            slowing = press
+            updatePointer()
+        }
         perform(action)
         if case .command(let id) = action, Command.byID[id]?.repeats == true { startRepeating(action, for: press) }
         return true
@@ -38,6 +43,10 @@ extension Store {
         if pressed.contains(where: matches) { pressed = pressed.filter { !matches($0) } }
         swallowed = swallowed.filter { !matches($0) }
         if let swipe, matches(swipe.press) { self.swipe = nil }
+        if let slowing, matches(slowing) {
+            self.slowing = nil
+            updatePointer()
+        }
         if let repeater, matches(repeater.press) {
             repeater.timer.invalidate()
             self.repeater = nil

@@ -203,6 +203,14 @@ final class ButtonTests: StoreTestCase {
         XCTAssertEqual(performed.count, count, "stops repeating")
     }
 
+    func testAMouseWithEveryPossibleButton() {
+        for button in MouseButton.all { set("copy", for: button) }
+        for button in MouseButton.all {
+            XCTAssertEqual(click(button), .commands("copy"), "button \(button + 1)")
+        }
+        XCTAssertEqual(store.visibleButtons(a), Array(MouseButton.all), "each one is listed once pressed")
+    }
+
     // MARK: Event tap
 
     func testListensForDraggingAsSoonAsSwipingIsChosen() {

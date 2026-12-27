@@ -5,12 +5,16 @@ struct MovementSettings: View {
     let store: Store, mouse: Mouse?
 
     var body: some View {
-        let now = store.movement(mouse?.id), system = Pointer.system
+        let now = store.movement(mouse?.id), system = Pointer.system, step = store.pointerStep(mouse?.id)
         let speed = now.pointerSpeed ?? system.speed, fastest = Pointer.range.upperBound
         let scrollSpeed = now.scrollSpeed.formatted(.number.precision(.fractionLength(0...2)))
 
         VStack(alignment: .leading, spacing: 12) {
-            Text("Pointer").fontWeight(.semibold)
+            HStack {
+                Text("Pointer").fontWeight(.semibold)
+                Spacer()
+                if step != 1 { Text("\(step.formatted())× from a button").font(.caption).foregroundStyle(.secondary) }
+            }
             // Squared, so most of the slider covers everyday speeds. Rounded, so dragging saves less often.
             slider("Speed", "\((speed * 10).rounded() / 10)", position: (max(speed, 0) / fastest).squareRoot()) { position in
                 change { $0.pointerSpeed = (position * position * fastest * 10).rounded() / 10 }
@@ -32,7 +36,7 @@ struct MovementSettings: View {
 
             Button("Reset to Mac settings") { if let mouse { store.resetMovement(on: mouse.id) } }
                 .controlSize(.small)
-                .disabled(!now.changesPointer && !now.changesWheel)
+                .disabled(!now.changesPointer && !now.changesWheel && step == 1)
                 .padding(.top, 4)
         }
         .padding(.horizontal, 10)

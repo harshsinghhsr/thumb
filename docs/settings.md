@@ -62,7 +62,10 @@ Each mouse is listed by its maker and model number, so the easiest way to start 
 | Windows | `stageManager`, `missionControl`, `appWindows`, `showDesktop`, `swipe`, `previousSpace`, `nextSpace` |
 | Editing | `copy`, `paste`, `cut`, `undo`, `redo`, `selectAll` |
 | Browsing | `back`, `forward`, `newTab`, `closeTab`, `reopenTab`, `reload`, `zoomIn`, `zoomOut` |
+| Pointer | `pointerSpeed`, `slowPointer` |
 | Media | `playPause`, `nextTrack`, `previousTrack`, `volumeUp`, `volumeDown`, `mute` |
 | System | `screenshot`, `spotlight`, `minimise`, `brightnessUp`, `brightnessDown`, `nothing`, `lock` |
+
+`pointerSpeed` switches between normal, double and half speed until you quit Thumb. `slowPointer` works while the button is down.
 
 Commands for particular apps are listed in [`AppPresets.swift`](../Sources/Thumb/Actions/AppPresets.swift).

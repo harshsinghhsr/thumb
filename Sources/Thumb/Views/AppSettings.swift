@@ -5,6 +5,7 @@ import SwiftUI
 struct AppSettings: View {
     @Bindable var store: Store
     @AppStorage("showInMenuBar") private var showInMenuBar = true
+    @AppStorage("showInDock") private var showInDock = true
     @State private var login = SMAppService.mainApp.status
     @State private var loginError: String?
 
@@ -21,8 +22,9 @@ struct AppSettings: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             SettingSwitch("Show in menu bar", isOn: $showInMenuBar)
-                .help("Off: close this window and Thumb runs with nothing on screen.")
-            if !showInMenuBar {
+            SettingSwitch("Show in Dock", isOn: $showInDock)
+                .help("Off: Thumb leaves the Dock when you close this window.")
+            if !showInMenuBar, !showInDock {
                 note("Close this window and Thumb keeps working, out of sight. Open Thumb again to come back here.")
             }
             Button(action: showFile) {

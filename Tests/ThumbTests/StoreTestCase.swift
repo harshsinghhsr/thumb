@@ -30,7 +30,7 @@ class StoreTestCase: XCTestCase {
     func restart() {
         store = Store(file: file)
         store.perform = { [unowned self] in performed.append($0) }
-        store.setPointer = { [unowned self] in pointerChanges.append("\($2) \($0) \($1)") }
+        store.setPointer = { [unowned self] in pointerChanges.append("\($3) \($0) \($1)" + ($2 == 1 ? "" : " x\($2)")) }
         store.createTap = { [unowned self] _, mask in
             tapMasks.append(mask)
             return nil

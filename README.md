@@ -13,7 +13,8 @@
 - **Remap mouse buttons.** The wheel click (middle click), both side buttons and any extra buttons can copy, paste, go back and forward, switch spaces, open Mission Control, toggle Stage Manager, control music, open an app or press any keyboard shortcut you record.
 - **Presets.** Set both side buttons with one click.
 - **Hold and swipe.** Hold a button and move the mouse to change space or see your windows, like a trackpad gesture.
-- **Out of the way.** Close the window and it keeps working. You can hide the menu bar icon too.
+- **A DPI button on any mouse.** **Pointer speed** switches between normal, double and half speed. **Slow pointer** slows it down while you hold the button, for precise work.
+- **Out of the way.** Close the window and it keeps working. You can hide the Dock and menu bar icons too.
 
 Thumb finds your mouse by itself and remembers settings for each model.
 
@@ -100,7 +101,13 @@ macOS passes side buttons on to the app you are using, and many apps ignore them
 Open **Movement** and switch off **Acceleration** under **Pointer**. The pointer then follows your hand exactly.
 
 **Will it work with my mouse?**
-Any USB or Bluetooth mouse that macOS recognises should work. It has been tested with a Lenovo WL310. Some buttons, such as those that change the pointer resolution, are handled inside the mouse and never reach the Mac, so no app can remap them. If yours does not work, please [open an issue](https://github.com/harshsinghhsr/thumb/issues).
+Any USB or Bluetooth mouse that macOS recognises should work. It has been tested with a Lenovo WL310. If yours does not work, please [open an issue](https://github.com/harshsinghhsr/thumb/issues).
+
+**Does it work with gaming mice that have many buttons?**
+Yes, up to 32 buttons, as long as the mouse sends them as mouse buttons. Press each one once and it appears in Thumb. Some mice send number keys from their side buttons instead, and Thumb leaves those alone. If the mouse remembers its own settings, use its maker's app once to turn them into mouse buttons.
+
+**What about the DPI button?**
+It keeps working as it always did. On most mice it changes the speed inside the mouse and tells the Mac nothing, so no app can see it or remap it. If yours does show up in Thumb when you press it, you can remap it. You can also give any other button the same job with **Pointer speed**.
 
 **Does it work on Intel Macs?**
 The download includes an Intel version. It starts correctly, but nobody has tried it on a real Intel Mac yet. Please tell us how it goes.
