@@ -44,4 +44,10 @@ A click travels like this: `Store+EventTap` receives it from macOS, `Store+Input
 - Always handle the case where an undocumented macOS function is missing.
 - Check the window in light and dark mode.
 
+## Make a release
+
+1. Raise `CFBundleShortVersionString` and `CFBundleVersion` in `Resources/Info.plist`.
+2. Run `scripts/build.sh dmg`. The result, `build/Thumb.dmg`, works on Apple silicon and Intel and holds nothing personal.
+3. Attach it to a new GitHub release instead of committing it, so the repository stays small.
+
 By contributing, you agree that your work is shared under the [MIT licence](LICENSE).

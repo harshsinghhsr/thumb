@@ -1,40 +1,112 @@
-<p align="center"><img src="docs/icon.png" width="128" alt=""></p>
-<h1 align="center">Thumb</h1>
-<p align="center">Make the extra buttons on your mouse useful. A small, native Mac app.</p>
+<p align="center"><img src="docs/images/icon.png" width="128" alt="Thumb's icon: a mouse with an orange side button"></p>
+<h1 align="center">Thumb: remap mouse buttons on a Mac</h1>
+<p align="center">A free, open source Mac app for the side buttons, wheel and pointer of any mouse.<br>Give each button a job, reverse the scroll direction without changing your trackpad, and turn off mouse acceleration.</p>
+<p align="center"><a href="https://github.com/harshsinghhsr/thumb/releases/latest"><b>Download for Mac</b></a> &nbsp; <a href="docs/install.md">Install guide</a> &nbsp; <a href="#common-questions">Common questions</a></p>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-dark.png">
-  <img src="docs/screenshot.png" alt="Thumb's window: a mouse with a setting next to each button, and a list of presets">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshot-dark.png">
+  <img src="docs/images/screenshot.png" alt="Thumb's window: a mouse with a setting next to each button, and a list of presets">
 </picture>
 
 ## What it does
 
-- **Remap buttons.** The wheel click, both side buttons and any extra buttons can copy, paste, switch spaces, open Mission Control, toggle Stage Manager, control music, open an app or press any shortcut you record.
+- **Remap mouse buttons.** The wheel click (middle click), both side buttons and any extra buttons can copy, paste, go back and forward, switch spaces, open Mission Control, toggle Stage Manager, control music, open an app or press any keyboard shortcut you record.
 - **Presets.** Set both side buttons with one click.
-- **Different buttons per app.** Popular apps come with ready-made presets.
-- **Second actions.** Hold ⌘, ⌥, ⌃ or ⇧ while clicking to do something else.
-- **Hold and swipe.** Hold a button and move the mouse to change space or see your windows.
-- **Pointer and scrolling.** Speed, acceleration, reversed scrolling and ⌘ + wheel to zoom, for the mouse only. Your trackpad stays as it is.
+- **Hold and swipe.** Hold a button and move the mouse to change space or see your windows, like a trackpad gesture.
 - **Out of the way.** Close the window and it keeps working. You can hide the menu bar icon too.
 
-Thumb finds your mouse by itself and remembers settings for each model. Any mouse that macOS recognises should work. If yours does not, please open an issue.
+Thumb finds your mouse by itself and remembers settings for each model.
+
+### Different buttons in each app
+
+Give an app its own buttons. Popular apps come with ready-made presets.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/per-app-dark.png">
+  <img src="docs/images/per-app.png" alt="Safari with its own mouse buttons: new tab and close tab">
+</picture>
+
+### Second actions
+
+Hold ⌘, ⌥, ⌃ or ⇧ while clicking to do something else with the same button.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/second-action-dark.png">
+  <img src="docs/images/second-action.png" alt="Command and a side button set to undo and redo">
+</picture>
+
+### Scrolling and pointer speed
+
+Reverse the scroll direction, change the scroll and pointer speed, turn acceleration off, or hold ⌘ and turn the wheel to zoom. This changes the mouse only. Your trackpad stays as it is.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/movement-dark.png">
+  <img src="docs/images/movement.png" alt="Mouse settings: pointer speed, acceleration, scroll speed and reversed scrolling">
+</picture>
 
 ## Install
 
-You need macOS 14 or later, and Xcode 15 or later to build it.
+You need macOS 14 or later.
 
-1. Download or clone this repository and open a terminal in its folder.
-2. Build Thumb and move it to your Applications folder:
+<details open>
+<summary><b>Download the app</b> (nothing else needed)</summary>
 
-   ```sh
-   scripts/build.sh install
-   ```
+1. Download **Thumb.dmg** from the [latest release](https://github.com/harshsinghhsr/thumb/releases/latest), open it and drag Thumb onto **Applications**.
+2. Open Thumb. macOS says it was not opened, because Thumb is not checked by Apple. Click **Done**.
+3. In **System Settings > Privacy & Security**, scroll down to **Security** and click **Open Anyway**.
+4. In Thumb, click **Allow…** and switch it on under **Accessibility**.
 
-3. Click **Allow…** in Thumb and switch it on under **System Settings > Privacy & Security > Accessibility**.
+[The same steps with pictures](docs/install.md)
+
+</details>
+
+<details>
+<summary><b>Build it yourself</b> (no warning from macOS)</summary>
+
+You need Xcode 16 or later, or just Apple's free Command Line Tools: `xcode-select --install`.
+
+```sh
+git clone https://github.com/harshsinghhsr/thumb.git
+cd thumb
+scripts/build.sh install
+```
+
+Then click **Allow…** in Thumb and switch it on under **Accessibility**.
+
+</details>
+
+<details>
+<summary><b>Ask an AI agent to do it</b></summary>
+
+Give your coding agent this:
+
+> Install Thumb from https://github.com/harshsinghhsr/thumb on this Mac. Follow AGENTS.md in the repository.
+
+It can build Thumb, install it and set up your buttons. macOS makes you switch on Accessibility yourself.
+
+</details>
 
 If you use another app that changes mouse buttons, quit it first. Otherwise both will answer the same click.
 
-To remove Thumb, quit it, then delete it from Applications along with `~/Library/Application Support/Thumb`.
+## Common questions
+
+**How do I reverse the scroll direction of my mouse but not my trackpad?**
+macOS has one setting for both. In Thumb, open **Movement** and switch on **Reverse direction**. Only the mouse changes.
+
+**Why do my mouse's side buttons do nothing on my Mac?**
+macOS passes side buttons on to the app you are using, and many apps ignore them. Choose **Back and forward** in Thumb to send the shortcut that browsers and Finder understand.
+
+**How do I turn off mouse acceleration on a Mac?**
+Open **Movement** and switch off **Acceleration** under **Pointer**. The pointer then follows your hand exactly.
+
+**Will it work with my mouse?**
+Any USB or Bluetooth mouse that macOS recognises should work. It has been tested with a Lenovo WL310. Some buttons, such as those that change the pointer resolution, are handled inside the mouse and never reach the Mac, so no app can remap them. If yours does not work, please [open an issue](https://github.com/harshsinghhsr/thumb/issues).
+
+**Does it work on Intel Macs?**
+The download includes an Intel version. It starts correctly, but nobody has tried it on a real Intel Mac yet. Please tell us how it goes.
+
+**Does it collect anything?**
+No. It never connects to the internet. See below.
 
 ## Privacy
 
