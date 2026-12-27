@@ -5,49 +5,60 @@ extension Store {
     /// Returns true when the click should not reach other apps.
     func handle(_ button: Int, down: Bool, from sender: String?, app: String? = nil, holding: Modifiers = []) -> Bool {
         guard MouseButton.all.contains(button) else { return false }
-        if down {
-            pressed.insert(button)
-            if let sender, mice.contains(where: { $0.id == sender }), selectedID != sender { selectedID = sender }
-            let id = sender ?? selectedID
-            if let id, let mouse = mice.first(where: { $0.id == id }), !visibleButtons(mouse).contains(button) {
-                edit { $0.mice[id, default: MouseSettings()].extraButtons.insert(button) }
-            }
-            let action = resolve(button, holding: holding, on: id, app: app).action
-            guard enabled, action != .normal else { return false }
-            swallowed.insert(button)
-            if action == .command("swipe") {
-                swipe = (button, 0, 0, false)
-                return true
-            }
-            perform(action)
-            if case .command(let id) = action, Command.byID[id]?.repeats == true { startRepeating(action, button: button) }
+        let id = sender ?? selectedID, press = Press(button: button, mouse: id)
+        guard down else { return release(press) }
+
+        pressed.insert(press)
+        if let sender, mice.contains(where: { $0.id == sender }), selectedID != sender { selectedID = sender }
+        // Not worth replacing a settings file that someone still has to repair.
+        if !fileIsBroken, let id, let mouse = mice.first(where: { $0.id == id }), !visibleButtons(mouse).contains(button) {
+            edit { $0.mice[id, default: MouseSettings()].extraButtons.append(button) }
+        }
+        let action = resolve(button, holding: holding, on: id, app: app).action
+        guard enabled, action != .normal else { return false }
+        swallowed.insert(press)
+        if action == .command("swipe") {
+            swipe = (press, 0, 0, false)
             return true
         }
-        pressed.remove(button)
-        repeater?.invalidate()
-        if let move = swipe, move.button == button {
-            swipe = nil
-            if !move.done { perform(.command("missionControl")) } // a click without moving
-        }
-        // Swallow a release only if its press was, even when settings changed in between.
-        return swallowed.remove(button) != nil
+        perform(action)
+        if case .command(let id) = action, Command.byID[id]?.repeats == true { startRepeating(action, for: press) }
+        return true
     }
 
-    private func startRepeating(_ action: Action, button: Int) {
+    private func release(_ press: Press) -> Bool {
+        if let swipe, swipe.press == press, !swipe.done { perform(.command("missionControl")) } // a click without moving
+        // Swallow a release only if its press was, even when settings changed in between.
+        let wasSwallowed = swallowed.contains(press)
+        forgetPresses { $0 == press }
+        return wasSwallowed
+    }
+
+    func forgetPresses(where matches: (Press) -> Bool) {
+        if pressed.contains(where: matches) { pressed = pressed.filter { !matches($0) } }
+        swallowed = swallowed.filter { !matches($0) }
+        if let swipe, matches(swipe.press) { self.swipe = nil }
+        if let repeater, matches(repeater.press) {
+            repeater.timer.invalidate()
+            self.repeater = nil
+        }
+    }
+
+    private func startRepeating(_ action: Action, for press: Press) {
         var left = 150 // stops by itself if macOS ever loses the release
-        let again = Timer(fire: Date(timeIntervalSinceNow: 0.4), interval: 0.08, repeats: true) { [weak self] timer in
+        let timer = Timer(fire: Date(timeIntervalSinceNow: 0.4), interval: 0.08, repeats: true) { [weak self] timer in
             left -= 1
-            guard let self, left > 0, self.pressed.contains(button) else { return timer.invalidate() }
+            guard let self, left > 0 else { return timer.invalidate() }
             self.perform(action)
         }
-        RunLoop.main.add(again, forMode: .common)
-        repeater?.invalidate()
-        repeater = again
+        RunLoop.main.add(timer, forMode: .common)
+        repeater?.timer.invalidate()
+        repeater = (press, timer)
     }
 
     /// Follows the mouse while a "Hold and swipe" button is down. Returns true if that button owns the movement.
-    func drag(_ button: Int, x: Double, y: Double) -> Bool {
-        guard var move = swipe, move.button == button else { return false }
+    func drag(_ button: Int, x: Double, y: Double, from sender: String?) -> Bool {
+        guard var move = swipe, move.press == Press(button: button, mouse: sender ?? selectedID) else { return false }
         move.x += x
         move.y += y
         if !move.done, max(abs(move.x), abs(move.y)) >= 50 {
@@ -79,7 +90,7 @@ extension Store {
         }
         let factor = settings.reverseScroll ? -settings.scrollSpeed : settings.scrollSpeed
         let steady = isWheel && !settings.scrollAcceleration
-        if factor != 1 || steady { Wheel.adjust(event, by: factor, steady: steady) }
+        if factor != 1 || steady { Wheel.adjust(event, by: factor, steady: steady, carry: &scrollCarry) }
         return false
     }
 }

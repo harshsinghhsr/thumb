@@ -10,7 +10,6 @@ extension Store {
             change(&config.mice[id, default: MouseSettings()])
             if let name = mice.first(where: { $0.id == id })?.name { config.mice[id]?.name = name }
         }
-        updateTap()
         updatePointer()
     }
 

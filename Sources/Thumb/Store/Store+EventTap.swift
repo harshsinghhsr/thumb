@@ -8,7 +8,10 @@ extension Store {
         if mice.contains(where: { movement($0.id).changesWheel }) { wanted |= 1 << CGEventType.scrollWheel.rawValue }
         if mice.contains(where: { usesSwipe($0.id) }) { wanted |= 1 << CGEventType.otherMouseDragged.rawValue }
         // A live tap that loses its permission can stall every click, so drop it straight away.
-        guard trusted else { return stopTap() }
+        guard trusted else {
+            if tap != nil { forgetPresses { _ in true } } // their releases will go unseen
+            return stopTap()
+        }
         if tap != nil, tapMask == wanted { return }
         stopTap()
         startTap(wanted)
@@ -21,17 +24,21 @@ extension Store {
 
     private func startTap(_ mask: CGEventMask) {
         tapMask = mask
-        tap = CGEvent.tapCreate(
+        tap = createTap(self, mask)
+        tapFailed = tap == nil
+        if let tap {
+            CFRunLoopAddSource(CFRunLoopGetMain(), CFMachPortCreateRunLoopSource(nil, tap, 0), .commonModes)
+        }
+    }
+
+    static func eventTap(for store: Store, mask: CGEventMask) -> CFMachPort? {
+        CGEvent.tapCreate(
             tap: .cgSessionEventTap, place: .headInsertEventTap, options: .defaultTap, eventsOfInterest: mask,
             callback: { _, type, event, info in
                 let store = Unmanaged<Store>.fromOpaque(info!).takeUnretainedValue()
                 return store.receive(type, event) ? nil : Unmanaged.passUnretained(event)
             },
-            userInfo: Unmanaged.passUnretained(self).toOpaque())
-        tapFailed = tap == nil
-        if let tap {
-            CFRunLoopAddSource(CFRunLoopGetMain(), CFMachPortCreateRunLoopSource(nil, tap, 0), .commonModes)
-        }
+            userInfo: Unmanaged.passUnretained(store).toOpaque())
     }
 
     /// Returns true when the event should not reach other apps.
@@ -46,7 +53,7 @@ extension Store {
         case .otherMouseDragged:
             let x = event.getDoubleValueField(.mouseEventDeltaX), y = event.getDoubleValueField(.mouseEventDeltaY)
             // Apps never saw the press, so to them this is just movement.
-            if drag(button, x: x, y: y) { event.type = .mouseMoved }
+            if drag(button, x: x, y: y, from: Mouse.sender(of: event)) { event.type = .mouseMoved }
             return false
         case .scrollWheel:
             return scroll(event, from: Mouse.sender(of: event))
@@ -62,9 +69,5 @@ extension Store {
         guard let tap else { return }
         CFMachPortInvalidate(tap)
         self.tap = nil
-        pressed = []
-        swallowed = []
-        swipe = nil
-        repeater?.invalidate()
     }
 }

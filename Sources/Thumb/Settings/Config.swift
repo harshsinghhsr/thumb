@@ -15,8 +15,18 @@ struct Config: Codable, Equatable {
         mice = try values.decodeIfPresent([String: MouseSettings].self, forKey: .mice) ?? [:]
     }
 
-    static func read(_ file: URL) throws -> Config {
-        try JSONDecoder().decode(Config.self, from: Data(contentsOf: file))
+    /// Reads what it can. Buttons and actions it does not know are left out and listed as problems.
+    static func read(_ file: URL) throws -> (config: Config, problems: [String]) {
+        let problems = Problems(), decoder = JSONDecoder()
+        decoder.userInfo[Problems.key] = problems
+        let config = try decoder.decode(Config.self, from: Data(contentsOf: file))
+        return (config, problems.list.sorted())
+    }
+
+    /// Collects problems while decoding, which can only return the settings themselves.
+    final class Problems {
+        static let key = CodingUserInfoKey(rawValue: "problems")!
+        var list: [String] = []
     }
 
     func write(_ file: URL) throws {

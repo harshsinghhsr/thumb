@@ -54,6 +54,15 @@ final class MovementTests: StoreTestCase {
         XCTAssertEqual(turn(0, 1).after[0], 0)
     }
 
+    func testSlowSmoothScrollingAddsUp() {
+        store.setMovement(on: "a") { $0.scrollSpeed = 0.25 }
+        func pixels(_ values: [Int32]) -> [Double] { values.map { turn($0, trackpad: true).after[2] } }
+        XCTAssertEqual(pixels([1, 1, 1, 1, 1, 1, 1, 1]), [0, 0, 0, 1, 0, 0, 0, 1], "gentle movement is slowed too")
+        XCTAssertEqual(pixels([40, -40]), [10, -10])
+        XCTAssertEqual(pixels([3, -1, -1, -1, -1]), [0, 0, 0, 0, -1], "turning around starts afresh")
+        XCTAssertEqual(pixels([0]), [0])
+    }
+
     func testWithoutAccelerationEveryStepIsEqual() {
         store.setMovement(on: "a") { $0.scrollAcceleration = false }
         XCTAssertEqual(turn(1).after, turn(12).after)

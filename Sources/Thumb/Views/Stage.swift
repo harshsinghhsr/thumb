@@ -17,6 +17,7 @@ struct Stage: View {
                 ContentUnavailableView(
                     "No mouse found", systemImage: "computermouse",
                     description: Text("Connect one by Bluetooth or USB and it will show up here."))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             if !store.trusted || store.tapFailed {
                 AccessBanner(store: store).offset(x: calloutX, y: 526)
@@ -27,7 +28,8 @@ struct Stage: View {
 
     @ViewBuilder private func content(_ mouse: Mouse) -> some View {
         let buttons = store.visibleButtons(mouse)
-        let lit = store.pressed.union(hovered.map { [$0] } ?? [])
+        let pressed = store.pressed.filter { $0.mouse == mouse.id }.map(\.button)
+        let lit = Set(pressed + [hovered].compactMap { $0 })
 
         header(mouse).offset(x: calloutX, y: 40)
         if !buttons.isEmpty {

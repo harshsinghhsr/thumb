@@ -1,9 +1,12 @@
 import CoreGraphics
 
 enum Wheel {
+    /// Parts of a step too small to send yet, kept until they add up. Same order as the fields below.
+    typealias Carry = [Double]
+
     /// Scales a scroll event in place. A negative factor also turns it around.
     /// `steady` ignores how fast the wheel turned: every step moves the same distance.
-    static func adjust(_ event: CGEvent, by factor: Double, steady: Bool = false) {
+    static func adjust(_ event: CGEvent, by factor: Double, steady: Bool = false, carry: inout Carry) {
         let whole: [CGEventField] = [
             .scrollWheelEventDeltaAxis1, .scrollWheelEventDeltaAxis2,
             .scrollWheelEventPointDeltaAxis1, .scrollWheelEventPointDeltaAxis2,
@@ -17,10 +20,18 @@ enum Wheel {
                 (wholeValues[axis], wholeValues[axis + 2], preciseValues[axis]) = (3 * direction, 30 * direction, 3 * direction)
             }
         }
-        for (field, value) in zip(whole, wholeValues) {
-            let scaled = value * factor
-            // Never round a small step down to nothing.
-            event.setIntegerValueField(field, value: value == 0 ? 0 : Int64(scaled.signum * max(1, abs(scaled).rounded())))
+        let isSmooth = event.getIntegerValueField(.scrollWheelEventIsContinuous) != 0
+        if carry.count != whole.count { carry = whole.map { _ in 0 } }
+        for (index, (field, value)) in zip(whole, wholeValues).enumerated() {
+            var scaled = value * factor
+            if isSmooth {
+                if carry[index] * scaled > 0 { scaled += carry[index] } // starts afresh after turning around
+                carry[index] = scaled - scaled.rounded(.towardZero)
+                scaled.round(.towardZero)
+            } else if value != 0 {
+                scaled = scaled.signum * max(1, abs(scaled).rounded()) // every click of a stepped wheel does something
+            }
+            event.setIntegerValueField(field, value: Int64(scaled))
         }
         for (field, value) in zip(precise, preciseValues) { event.setDoubleValueField(field, value: value * factor) }
     }

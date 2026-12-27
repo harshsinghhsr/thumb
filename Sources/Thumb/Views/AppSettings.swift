@@ -5,14 +5,21 @@ import SwiftUI
 struct AppSettings: View {
     @Bindable var store: Store
     @AppStorage("showInMenuBar") private var showInMenuBar = true
-    @State private var opensAtLogin = SMAppService.mainApp.status == .enabled
+    @State private var login = SMAppService.mainApp.status
     @State private var loginError: String?
 
     var body: some View {
         VStack(spacing: 12) {
             SettingSwitch("Remap buttons", isOn: $store.enabled)
-            SettingSwitch("Open at login", isOn: Binding(get: { opensAtLogin }, set: setLogin))
+            SettingSwitch("Open at login", isOn: Binding(
+                get: { login == .enabled || login == .requiresApproval }, set: setLogin))
             if let loginError { note(loginError) }
+            if login == .requiresApproval {
+                note("macOS needs your approval first. Switch Thumb on under Login Items.")
+                Button("Open Login Items…") { SMAppService.openSystemSettingsLoginItems() }
+                    .controlSize(.small)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
             SettingSwitch("Show in menu bar", isOn: $showInMenuBar)
                 .help("Off: close this window and Thumb runs with nothing on screen.")
             if !showInMenuBar {
@@ -27,6 +34,10 @@ struct AppSettings: View {
                 .contentShape(.rect)
             }
             .buttonStyle(.plain)
+        }
+        // It can also be changed in System Settings, so look again on returning to Thumb.
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            login = SMAppService.mainApp.status
         }
     }
 
@@ -46,6 +57,6 @@ struct AppSettings: View {
         loginError = nil
         do { try on ? SMAppService.mainApp.register() : SMAppService.mainApp.unregister() }
         catch { loginError = "macOS refused: \(error.localizedDescription)" }
-        opensAtLogin = SMAppService.mainApp.status == .enabled
+        login = SMAppService.mainApp.status
     }
 }

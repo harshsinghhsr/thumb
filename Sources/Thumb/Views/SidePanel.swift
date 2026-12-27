@@ -30,13 +30,14 @@ struct SidePanel: View {
                 PresetList(store: store, mouse: store.selected).padding(.bottom, 14)
             }
 
-            if let error = store.configError {
-                Text("Settings file problem: \(error) Your last working settings are still on.")
-                    .font(.caption)
-                    .lineLimit(3)
-                    .help(error)
-                    .padding(.horizontal, 10)
-                    .padding(.bottom, 14)
+            if let message = store.configError ?? store.configNotice {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(message).font(.caption).lineLimit(4).help(message)
+                    Spacer(minLength: 0)
+                    if store.configError == nil { Button("OK") { store.configNotice = nil }.controlSize(.small) }
+                }
+                .padding(.horizontal, 10)
+                .padding(.bottom, 14)
             }
 
             AppSettings(store: store).padding(.horizontal, 10)

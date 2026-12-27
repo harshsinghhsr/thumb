@@ -2,7 +2,7 @@
 
 Thumb keeps your settings in `~/Library/Application Support/Thumb/config.json`. **Show settings file** in the app takes you there.
 
-You can edit it while Thumb is running: changes apply within two seconds. If there is a mistake in the file, Thumb shows it and carries on with your last working settings. The file can also be a symbolic link to one kept somewhere else.
+You can edit it while Thumb is running: changes apply within two seconds. If there is a mistake in the file, Thumb shows it and carries on with your last working settings. If the mistake is there when Thumb starts, it uses everything else it can read. Before Thumb saves over a file with a mistake, it keeps a copy next to it, called `config.broken.json`. The file can also be a symbolic link to one kept somewhere else.
 
 ```json
 {

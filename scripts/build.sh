@@ -40,7 +40,7 @@ fi
 
 target=build/Thumb.app
 [[ $mode == install ]] && target=/Applications/Thumb.app
-if [[ -e $target && $(defaults read "${target:A}/Contents/Info" CFBundleIdentifier 2>/dev/null) != local.thumb.app ]]; then
+if [[ -e $target && $(defaults read "${target:A}/Contents/Info" CFBundleIdentifier 2>/dev/null) != io.github.harshsinghhsr.thumb ]]; then
   echo "$target is a different app, so it was left alone." >&2
   exit 1
 fi

@@ -15,15 +15,26 @@ class StoreTestCase: XCTestCase {
     var store: Store!
     var performed: [Action] = []
     var pointerChanges: [String] = []
+    var tapMasks: [CGEventMask] = []
 
     override func setUp() {
         folder = FileManager.default.temporaryDirectory.appending(path: "thumb-tests-\(UUID().uuidString)")
         file = folder.appending(path: "config.json")
         performed = []
         pointerChanges = []
+        tapMasks = []
+        restart()
+    }
+
+    /// A new store with the same settings file, as after quitting and opening Thumb again.
+    func restart() {
         store = Store(file: file)
         store.perform = { [unowned self] in performed.append($0) }
         store.setPointer = { [unowned self] in pointerChanges.append("\($2) \($0) \($1)") }
+        store.createTap = { [unowned self] _, mask in
+            tapMasks.append(mask)
+            return nil
+        }
         store.update(mice: [a, b, c])
     }
 

@@ -7,7 +7,7 @@ extension Store {
     func visibleButtons(_ mouse: Mouse) -> [Int] {
         let count = mouse.buttons == 0 ? 5 : mouse.buttons
         let usual = [MouseButton.wheel, MouseButton.back, MouseButton.front].filter { $0 < count }
-        return (config.mice[mouse.id]?.extraButtons ?? []).union(usual).sorted()
+        return Set(usual + (config.mice[mouse.id]?.extraButtons ?? [])).sorted()
     }
 
     func hasSideButtons(_ mouse: Mouse) -> Bool {

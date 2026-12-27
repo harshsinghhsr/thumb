@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleIdentifier</key>
-	<string>local.thumb.app</string>
+	<string>io.github.harshsinghhsr.thumb</string>
 	<key>CFBundleName</key>
 	<string>Thumb</string>
 	<key>CFBundleExecutable</key>

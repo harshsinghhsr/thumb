@@ -1,3 +1,4 @@
+import CoreGraphics
 import XCTest
 @testable import Thumb
 
@@ -141,8 +142,8 @@ final class ButtonTests: StoreTestCase {
         performed = []
         _ = store.handle(front, down: true, from: "a")
         for _ in 0..<20 {
-            XCTAssertTrue(store.drag(front, x: x, y: y))
-            XCTAssertFalse(store.drag(back, x: x, y: y), "follows only the held button")
+            XCTAssertTrue(store.drag(front, x: x, y: y, from: "a"))
+            XCTAssertFalse(store.drag(back, x: x, y: y, from: "a"), "follows only the held button")
         }
         _ = store.handle(front, down: false, from: "a")
         return performed
@@ -155,7 +156,7 @@ final class ButtonTests: StoreTestCase {
         XCTAssertEqual(swipe(1, -10), .commands("missionControl"))
         XCTAssertEqual(swipe(1, 10), .commands("appWindows"))
         XCTAssertEqual(swipe(1, 1), .commands("missionControl"), "a small wobble is still a click")
-        XCTAssertFalse(store.drag(front, x: 99, y: 0), "nothing follows the release")
+        XCTAssertFalse(store.drag(front, x: 99, y: 0, from: "a"), "nothing follows the release")
     }
 
     func testRepeatsWhileHeld() {
@@ -167,5 +168,57 @@ final class ButtonTests: StoreTestCase {
         XCTAssertGreaterThanOrEqual(count, 3)
         RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.3))
         XCTAssertEqual(performed.count, count, "stops on release")
+    }
+
+    func testAnotherButtonDoesNotStopTheRepeating() {
+        set("volumeUp", for: front)
+        _ = store.handle(front, down: true, from: "a")
+        _ = store.handle(back, down: true, from: "a")
+        _ = store.handle(back, down: false, from: "a")
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.8))
+        XCTAssertGreaterThanOrEqual(performed.count, 3)
+        _ = store.handle(front, down: false, from: "a")
+    }
+
+    // MARK: Several mice at once
+
+    func testTheSameButtonOnTwoMice() {
+        set("swipe", for: front)
+        XCTAssertTrue(store.handle(front, down: true, from: "a"))
+        XCTAssertFalse(store.handle(front, down: true, from: "b"))
+        XCTAssertFalse(store.drag(front, x: 99, y: 0, from: "b"), "the other mouse does not swipe")
+        XCTAssertFalse(store.handle(front, down: false, from: "b"), "nor lose its release")
+        XCTAssertTrue(store.drag(front, x: 99, y: 0, from: "a"))
+        XCTAssertTrue(store.handle(front, down: false, from: "a"))
+        XCTAssertTrue(store.pressed.isEmpty)
+    }
+
+    func testUnpluggingAMouseForgetsItsButtons() {
+        set("volumeUp", for: front)
+        _ = store.handle(front, down: true, from: "a")
+        store.update(mice: [b, c])
+        XCTAssertTrue(store.pressed.isEmpty)
+        let count = performed.count
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.6))
+        XCTAssertEqual(performed.count, count, "stops repeating")
+    }
+
+    // MARK: Event tap
+
+    func testListensForDraggingAsSoonAsSwipingIsChosen() {
+        let dragging: CGEventMask = 1 << CGEventType.otherMouseDragged.rawValue
+        let scrolling: CGEventMask = 1 << CGEventType.scrollWheel.rawValue
+        store.trusted = true
+        set("copy", for: front)
+        XCTAssertEqual(tapMasks.last.map { $0 & (dragging | scrolling) }, 0, "asks only for what is needed")
+        set("swipe", for: front)
+        XCTAssertEqual(tapMasks.last.map { $0 & dragging }, dragging)
+        store.setMovement(on: "a") { $0.reverseScroll = true }
+        XCTAssertEqual(tapMasks.last.map { $0 & scrolling }, scrolling)
+    }
+
+    func testDoesNotListenWithoutPermission() {
+        set("swipe", for: front)
+        XCTAssertEqual(tapMasks, [])
     }
 }
