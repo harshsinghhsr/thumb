@@ -105,6 +105,9 @@ Open **Movement** and switch off **Acceleration** under **Pointer**. The pointer
 **My mouse clicks twice when I click once. Can Thumb fix that?**
 Often, yes. Open **Movement** and switch on **Fix double clicks**. Thumb then ignores a second click that comes faster than a finger can press. Your own double clicks still work. It cannot help if the button lets go while you drag something.
 
+**How do I quit Thumb?**
+Press ⌘Q in Thumb, or choose **Quit Thumb** from its menu bar icon. Your buttons then go back to normal. **Quit** in the Dock only puts Thumb away, and your buttons keep working. Open Thumb again to get the window back.
+
 **How do I update Thumb?**
 Open **General** and click **Check for updates**. It opens the download page in your browser and shows the version you have, so you can compare.
 

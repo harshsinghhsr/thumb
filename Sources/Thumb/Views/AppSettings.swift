@@ -23,7 +23,7 @@ struct AppSettings: View {
             }
             SettingSwitch("Show in menu bar", isOn: $showInMenuBar)
             SettingSwitch("Show in Dock", isOn: $showInDock)
-                .help("Off: Thumb leaves the Dock when you close this window.")
+                .help("Off: Thumb leaves the Dock when you close this window. Your buttons keep working either way.")
             if !showInMenuBar, !showInDock {
                 note("Close this window and Thumb keeps working, out of sight. Open Thumb again to come back here.")
             }

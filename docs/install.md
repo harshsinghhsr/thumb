@@ -52,4 +52,4 @@ Click **Allow…** in Thumb, then switch Thumb on under **System Settings > Priv
 
 ## Remove Thumb
 
-Switch off **Open at login**, quit Thumb, then delete it from Applications along with `~/Library/Application Support/Thumb`.
+Switch off **Open at login**, quit Thumb with ⌘Q, then delete it from Applications along with `~/Library/Application Support/Thumb`.

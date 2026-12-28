@@ -10,6 +10,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
+    /// Quit in the Dock puts Thumb away but keeps the buttons working. Everything else really quits it:
+    /// ⌘Q, the menu bar icon, other apps and shutting down.
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        guard Self.isFromDock(NSAppleEventManager.shared().currentAppleEvent) else { return .terminateNow }
+        sender.windows.filter(\.canBecomeMain).forEach { $0.close() }
+        sender.setActivationPolicy(.accessory)
+        return .terminateCancel
+    }
+
+    private static func isFromDock(_ event: NSAppleEventDescriptor?) -> Bool {
+        guard let id = event?.attributeDescriptor(forKeyword: keySenderPIDAttr)?.int32Value else { return false }
+        return NSRunningApplication(processIdentifier: id)?.bundleIdentifier == "com.apple.dock"
+    }
+
     func applicationWillTerminate(_ notification: Notification) { Store.shared.releasePointer() }
 
     /// Opening Thumb while it runs. macOS brings back a closed or minimised window by itself, but not one
